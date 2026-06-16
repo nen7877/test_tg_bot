@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import re
@@ -23,13 +24,26 @@ def require_env(name: str) -> str:
     return value
 
 
+def get_google_credentials(scopes: list[str]) -> Credentials:
+    credentials_json = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
+    credentials_file = os.getenv("GOOGLE_SERVICE_ACCOUNT_FILE")
+
+    if credentials_json:
+        credentials_info = json.loads(credentials_json)
+        return Credentials.from_service_account_info(credentials_info, scopes=scopes)
+
+    if credentials_file:
+        return Credentials.from_service_account_file(credentials_file, scopes=scopes)
+
+    raise RuntimeError("Set GOOGLE_SERVICE_ACCOUNT_JSON or GOOGLE_SERVICE_ACCOUNT_FILE")
+
+
 def get_worksheet():
-    credentials_file = require_env("GOOGLE_SERVICE_ACCOUNT_FILE")
     spreadsheet_id = require_env("GOOGLE_SPREADSHEET_ID")
     worksheet_name = os.getenv("GOOGLE_WORKSHEET_NAME", "Emails")
 
     scopes = ["https://www.googleapis.com/auth/spreadsheets"]
-    credentials = Credentials.from_service_account_file(credentials_file, scopes=scopes)
+    credentials = get_google_credentials(scopes)
     client = gspread.authorize(credentials)
     spreadsheet = client.open_by_key(spreadsheet_id)
 

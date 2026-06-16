@@ -49,6 +49,14 @@ GOOGLE_SERVICE_ACCOUNT_FILE=service-account.json
 GOOGLE_WORKSHEET_NAME=Emails
 ```
 
+Для Railway вместо файла `service-account.json` удобнее использовать переменную окружения:
+
+```env
+GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account","project_id":"..."}
+```
+
+Вставьте туда все содержимое JSON-ключа Service Account одной строкой. Файл `service-account.json` в GitHub отправлять не нужно и небезопасно.
+
 ## 5. Запуск
 
 ```bash
